@@ -1,0 +1,13 @@
+name: amr-lineage-prediction
+channels: [conda-forge, bioconda]
+dependencies:
+  - r-base>=4.4
+  - r-ggplot2
+  - r-glmnet
+  - r-ranger
+  - r-gbm
+  - r-jsonlite
+  - python>=3.11
+  - python-docx
+  - nextflow>=24.10
+  - quarto

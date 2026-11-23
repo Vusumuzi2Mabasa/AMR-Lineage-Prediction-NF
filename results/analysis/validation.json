@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "replicates": 30,
+  "metric_records": 960,
+  "features": 66,
+  "training_n": 360,
+  "within_test_n": 180,
+  "novel_test_n": 180,
+  "test_tuning": false,
+  "novel_lineage_overlap": 0,
+  "unit_tests": {
+    "auc_perfect": true,
+    "auc_ties": true
+  }
+}

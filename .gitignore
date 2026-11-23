@@ -1,0 +1,6 @@
+work/
+.nextflow*
+cache/
+*.log
+execution_trace.tsv*
+_working/

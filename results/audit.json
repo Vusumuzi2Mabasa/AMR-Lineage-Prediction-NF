@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "full_records": 960,
+  "smoke_records": 64,
+  "smoke_reproduces_full_prefix": true,
+  "null_discrimination_near_chance": true,
+  "oracle_null_auc": 0.5,
+  "novel_lineage_overlap": 0
+}
