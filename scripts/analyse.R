@@ -3,7 +3,7 @@ dir.create(out,recursive=TRUE,showWarnings=FALSE)
 for(p in c('glmnet','ranger','gbm','ggplot2','jsonlite'))if(!requireNamespace(p,quietly=TRUE))stop('Missing package: ',p)
 set.seed(20261123)
 auc<-function(y,p){if(length(unique(y))<2)return(NA_real_);(sum(rank(p)[y==1])-sum(y==1)*(sum(y==1)+1)/2)/(sum(y==1)*sum(y==0))}
-ap<-function(y,p){o<-order(p,decreasing=TRUE);yy<-y[o];sum((cumsum(yy)/seq_along(yy))[yy==1])/sum(yy)}
+ap<-function(y,p){o<-order(p,decreasing=TRUE);yy<-y[o];scores<-p[o];ends<-c(which(diff(scores)!=0),length(y));tp<-cumsum(yy)[ends];recall<-tp/sum(yy);sum(diff(c(0,recall))*(tp/ends))}
 metrics<-function(y,p){p<-pmin(pmax(p,1e-6),1-1e-6);z<-qlogis(p);cal<-suppressWarnings(glm(y~z,family=binomial()));c(auroc=auc(y,p),average_precision=ap(y,p),brier=mean((p-y)^2),log_loss=-mean(y*log(p)+(1-y)*log1p(-p)),calibration_intercept=unname(coef(cal)[1]),calibration_slope=unname(coef(cal)[2]),prevalence=mean(y))}
 generate<-function(seed,scenario){
  set.seed(seed);L<-16;P<-60
@@ -62,6 +62,6 @@ ggsave(file.path(out,'brier.png'),p,width=11,height=5,dpi=300)
 pr$bin<-pmin(9,floor(pr$p*10));cal<-aggregate(cbind(p,y)~scenario+domain+model+bin,pr,mean)
 p<-ggplot(cal,aes(p,y,color=model))+geom_abline(slope=1,intercept=0,linetype=2)+geom_point()+geom_line()+facet_grid(scenario~domain)+labs(x='Mean predicted probability',y='Observed fraction resistant',subtitle='First replicate only; descriptive fixed-width probability bins')
 ggsave(file.path(out,'calibration.png'),p,width=10,height=8,dpi=300)
-jsonlite::write_json(list(passed=TRUE,replicates=reps,metric_records=nrow(results),features=66,training_n=360,within_test_n=180,novel_test_n=180,test_tuning=FALSE,novel_lineage_overlap=0,unit_tests=list(auc_perfect=auc(c(0,0,1,1),c(.1,.2,.8,.9))==1,auc_ties=auc(c(0,1),c(.5,.5))==.5)),file.path(out,'validation.json'),pretty=TRUE,auto_unbox=TRUE)
+jsonlite::write_json(list(passed=TRUE,replicates=reps,metric_records=nrow(results),features=66,training_n=360,within_test_n=180,novel_test_n=180,test_tuning=FALSE,novel_lineage_overlap=0,unit_tests=list(auc_perfect=auc(c(0,0,1,1),c(.1,.2,.8,.9))==1,auc_ties=auc(c(0,1),c(.5,.5))==.5,average_precision_ties=ap(c(0,1),c(.5,.5))==.5)),file.path(out,'validation.json'),pretty=TRUE,auto_unbox=TRUE)
 writeLines(capture.output(sessionInfo()),file.path(out,'sessionInfo.txt'))
 cat('Completed',nrow(results),'evaluation records\n')

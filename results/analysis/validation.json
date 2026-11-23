@@ -10,6 +10,7 @@
   "novel_lineage_overlap": 0,
   "unit_tests": {
     "auc_perfect": true,
-    "auc_ties": true
+    "auc_ties": true,
+    "average_precision_ties": true
   }
 }

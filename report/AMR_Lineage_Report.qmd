@@ -33,7 +33,7 @@ Lineage effects have standard deviation 0.2, increasing to 1.5 in the confoundin
 
 Ridge fits a logistic model with alpha 0 and lambda 0.1 using glmnet's loss scaling. Random Forest uses 200 trees, mtry 8 and terminal-node minimum 10. Gradient boosting uses 250 trees, depth 2, shrinkage 0.03, minimum node size 10 and bag fraction 0.8. All settings were fixed before test evaluation; no test-driven feature selection, calibration, threshold optimisation or hyperparameter tuning occurs. This is a comparison of prespecified configurations, not optimally tuned algorithm families. The oracle uses the true conditional probability, including latent lineage effects, and is not a deployable comparator.
 
-AUROC uses the rank-sum statistic with half credit for tied predictions. Average precision averages the precision at positive ranks. Brier score and log loss assess probability error:
+AUROC uses the rank-sum statistic with half credit for tied predictions. Average precision integrates precision over recall increments at distinct probability thresholds, treating tied scores as a group. Brier score and log loss assess probability error:
 
 $$B=\frac1n\sum_i(p_i-Y_i)^2,\qquad L=-\frac1n\sum_i\{Y_i\log p_i+(1-Y_i)\log(1-p_i)\}.$$
 
