@@ -1,0 +1,47 @@
+{
+  "original_commit": "c7bb9faa8bb5b718987d17600863becc86b9fe83",
+  "files": {
+    "results/analysis/brier.png": {
+      "sha256": "ab2dd897bf955169afa9c3a68b2e74ed7a6c9c5446f544a574111b36d189f903"
+    },
+    "results/analysis/calibration.png": {
+      "sha256": "ef1cbd43f308b010afb4f13b2cbff29c2b29abf2d7c16c77d71b9579409a8cc3"
+    },
+    "results/analysis/discrimination.png": {
+      "sha256": "16b4cc8c9164513f4ca41c6afd45ff40a8360f868a89c2af0102decbd0278886"
+    },
+    "results/analysis/example_predictions.csv": {
+      "sha256": "6a0b2caccab366c4d124dd67e8f18436c73aca881c35a81203eeee80b93d2f45",
+      "canonical_sha256": "5d73e0ae58ba6f92a8e40589be2da72b22e4e87d27920cbff3c18c73b1d1a5e3"
+    },
+    "results/analysis/feature_importance.csv": {
+      "sha256": "3195f0b232b5a76b4880ff8142c27a3666c349ea2b5934f51e5d5f7be429f9a3",
+      "canonical_sha256": "ef2ced0adfd33efd059261f9aedaaf57b11fcebbb0032a8530e493556cecef06"
+    },
+    "results/analysis/paired_domain_differences.csv": {
+      "sha256": "9f180c6afbd3d6d8d7fde2c885f710098ba40f6d3335ce46769a521866af0080",
+      "canonical_sha256": "7accda0e36bbcff2d35854afec0690aa7238e1171c182120a15f5820f195bc2c"
+    },
+    "results/analysis/replicate_metrics.csv": {
+      "sha256": "9c9f92d1d826530dfa8affb7a4ce6c728f6784e2594860485608303d50dfd72b",
+      "canonical_sha256": "e4f0f6902f3427afb5f8e96b9dc321d379cab7210e0c5c0bd38390458c6bf811"
+    },
+    "results/analysis/sessionInfo.txt": {
+      "sha256": "465a81be573a8c276f40817c0359c7ac8ff7ae7f5b5a2c06e4c971ac710a71b2",
+      "canonical_sha256": "1ebf01a592ddaaf1a25e15fda8c292b9dc48ce6477749dc454cef0c6d4c2eb9b"
+    },
+    "results/analysis/summary.csv": {
+      "sha256": "6c0d7aae843b733b16d49730ee920e8e88541b4effeedb39f5874fc952bae2bc",
+      "canonical_sha256": "7cb0f81e487f7602c7dda810903500eebc5230eff922a428fd0ff263cab0c4df"
+    },
+    "results/analysis/validation.json": {
+      "sha256": "d1041b34fc8a2de297277decec2e8cced933fd4df9e1ce9c5451df1da4aa6f28",
+      "canonical_sha256": "cce70797a0663a7b7d7a618b84a7221f935d3d5fd2018308e5ccfbeaaa31b704"
+    },
+    "results/audit.json": {
+      "sha256": "f9f24edb2e98d4d1e53eb40b6fcb1a4c132aba037dda2ee9450e3f7255fd1f12",
+      "canonical_sha256": "b208e21eccd7c15bbf9b3e2ca61aec6ba16067c10da668b51617441fa11805da"
+    }
+  },
+  "scope": "Previously tracked scientific data results and figures; only CRLF to LF normalisation allowed for text"
+}

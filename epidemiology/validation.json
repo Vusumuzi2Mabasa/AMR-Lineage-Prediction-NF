@@ -1,0 +1,18 @@
+{
+  "status": "passed",
+  "records": 720,
+  "lineages": 16,
+  "events": 228,
+  "generator_reconstructed_original_first_replicate": true,
+  "no_prediction_models_refitted": true,
+  "logistic_model": {
+    "converged": true,
+    "separation": false,
+    "rank": 19,
+    "interaction_p": 0.1912
+  },
+  "original_scientific_files_preserved": 11,
+  "tables": 5,
+  "figures": 4,
+  "synthetic_and_public_data_distinguished": true
+}

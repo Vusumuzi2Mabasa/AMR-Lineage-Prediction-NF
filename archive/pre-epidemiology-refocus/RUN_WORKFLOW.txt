@@ -1,0 +1,32 @@
+AMR LINEAGE PREDICTION — SIMULATED RESEARCH
+Author: Vusumuzi Mabasa
+Location: D:\AMR-Lineage-Prediction-NF
+
+PORTABLE LINUX RECIPE
+  conda env create -f environment.yml
+  conda activate amr-lineage-prediction
+  nextflow run main.nf --reps 30
+  nextflow run main.nf -profile smoke --outdir results-smoke
+  python tests/audit.py
+  python scripts/build_documentation.py
+  quarto render report/AMR_Lineage_Report.qmd --to docx
+  python scripts/style_report.py report/AMR_Lineage_Report.docx
+
+TESTED TOSHIBA EXECUTION
+Nextflow 25.10.2 ran in WSL; R 4.5.1 ran through Windows interoperability.
+All scientific R calls used --vanilla. Existing tools were reused.
+  cd /mnt/d/AMR-Lineage-Prediction-NF
+  /mnt/d/Hospital-AMR-Genomic-Surveillance/work/nextflow run main.nf --rscript "/mnt/c/Program Files/R/R-4.5.1/bin/Rscript.exe" --windows_r true --reps 30
+  /mnt/d/Hospital-AMR-Genomic-Surveillance/work/nextflow run main.nf --rscript "/mnt/c/Program Files/R/R-4.5.1/bin/Rscript.exe" --windows_r true -profile smoke --outdir results-smoke
+
+Build the documentation after the full run, not from smoke results.
+Quarto was rendered in Windows using the RStudio-bundled Quarto executable.
+Exact R package versions are in results/analysis/sessionInfo.txt.
+environment.yml is a recreation recipe, not a verified historical binary lock.
+Ridge, Random Forest and GBM settings are prespecified. There is no test tuning.
+No measured susceptibility phenotypes, named resistance genes or clinical genomes
+were used. This is a transport benchmark, not a clinical resistance predictor.
+
+PUBLICATION
+Main figures and results are embedded in README.md. The report source is qmd;
+report/AMR_Lineage_Report.docx is the rendered, formatted manuscript.

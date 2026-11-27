@@ -1,0 +1,10 @@
+{
+  "seed": 40001,
+  "scenario": "stable_mechanisms",
+  "generator_source": "scripts/analyse.R generate definition only",
+  "generator_source_sha256": "a899ea86ea3a53403f0160fa8ad73c5ad48394e0c1312c3eedc379b36134b7ec",
+  "outcomes_and_lineages_match_existing_first_replicate": true,
+  "records": 720,
+  "block_sizes": [360, 180, 180],
+  "latent_generating_probabilities_used_as_predictors": false
+}

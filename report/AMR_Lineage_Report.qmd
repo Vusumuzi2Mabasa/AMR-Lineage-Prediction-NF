@@ -1,98 +1,146 @@
 ---
-title: "Genomic resistance prediction under lineage and mechanism shift"
+title: "Resistance distributions and gene associations across simulated bacterial lineages"
 author: "Vusumuzi Mabasa"
+date: "27 November 2026"
+subtitle: "Entirely synthetic isolate association study with preserved prediction benchmarks"
 format:
   docx:
+    reference-doc: epidemiology_reference.docx
     toc: false
+execute:
+  echo: false
+  warning: false
+  message: false
 ---
 
-
-**Entirely simulated research. No patient records, measured susceptibility phenotypes or institutional data are used.**
+```{r}
+library(flextable)
+```
 
 ## Abstract
 
-We evaluated resistance prediction when test isolates belong to represented or previously unseen bacterial lineages. Thirty independently seeded populations per scenario generated correlated neutral variants, clonal gene carriage with gain/loss and probabilistic resistance phenotypes. Ridge logistic regression, Random Forest and gradient boosting were fitted on identical training features; frozen models were evaluated on two independent test cohorts. A generating-model oracle supplied an upper information benchmark. Stable mechanisms, lineage confounding, mechanism shift and a phenotype-null control were evaluated. Results describe the specified generator, not clinical prediction accuracy.
+**Background.** The distribution of resistance across bacterial lineages can reflect both gene carriage and population structure. **Aim.** To describe generated resistance across lineages and estimate gene-phenotype associations conditional on lineage in a fixed synthetic population. **Methods.** We reconstructed the original stable-mechanism first replicate using its unchanged generator and seed. The 720 isolates comprised three sampling blocks and 16 lineages. R provided descriptive proportions, gene-carriage summaries and lineage-adjusted logistic regression with a gene interaction. The earlier machine-learning benchmarks were preserved as supplementary analyses.
+
+**Results.** There were 228 generated resistant phenotypes among 720 isolates. Gene 1 had adjusted OR 6.21 (3.17, 12.15) when gene 2 was absent and 12.47 (5.08, 30.60) when gene 2 was present. The gene interaction likelihood-ratio p value was 0.191. **Conclusion.** Resistance and carriage varied across simulated lineages. Conditional associations describe the specified synthetic mechanism and do not identify clinical biomarkers.
 
 ## Introduction
 
-Genomic prediction can learn resistance mechanisms or correlations between resistance and ancestry. These sources of information need not transport equally to newly encountered lineages. This study separates represented-lineage generalisation from unseen-lineage transport and changes in the phenotype-generating mechanism. It complements sequence-processing projects; it does not convert resistance-gene presence directly into clinical susceptibility.
+An epidemiological analysis of resistance asks which sampled groups carry resistant phenotypes and how genetic characteristics relate to those phenotypes. Bacterial ancestry can influence gene carriage, so marginal gene associations may differ from associations conditional on lineage. This report addresses those substantive questions in a transparent synthetic example. It does not use predictive accuracy as the primary outcome.
+
+### Aim and objectives
+
+The aim was to characterise resistance distribution and prespecified gene-phenotype associations across simulated bacterial lineages. Objectives were to describe lineage-specific phenotype and gene-carriage proportions; examine joint carriage of two prespecified genes; estimate their conditional associations after lineage adjustment; and assess whether the association of one gene varies with the other. The study is an analytical cross-sectional isolate example, with no clinical recruitment population.
 
 ## Methods
 
-Each replicate defines 16 lineage founders, 60 binary neutral loci and six stylised gene-carriage indicators. Neutral and gene states descend from lineage founders with independent flip probabilities 0.025 and 0.12 respectively. These are approximate clonal inheritance and gene gain/loss mechanisms, not assembled genomes or inferred evolutionary rates. The first 12 lineages supply 360 training isolates and an independent test set of 180 isolates. Four disjoint lineages supply a second test set of 180 isolates. No isolate or unseen-lineage label enters training.
+### Data generation and reconstruction
 
-For isolate i in lineage l and founder state F, the neutral feature is
+No original prediction outputs were modified. The existing generator function was evaluated alone, using seed 40001 and the stable-mechanism scenario. It recreates 360 original training records, 180 additional represented-lineage records and 180 novel-lineage records. For this association analysis those blocks form one 720-isolate population under the same stable phenotype mechanism. The original block labels are retained as sampling provenance, not clinical exposures. Saved first-replicate outcome and lineage sequences were independently checked against the reconstruction.
 
-$$X_{ij}=F_{lj}\oplus E_{ij},\qquad E_{ij}\sim\operatorname{Bernoulli}(0.025).$$
+Each of 16 lineages contributes 45 isolates by design, so their relative frequencies are imposed. Six fictional binary gene indicators follow lineage founders with independent gain/loss probability 0.12. Sixty neutral genomic features existed in the original prediction generator but are not candidate discoveries in this analysis. Genes 1 and 2 were chosen because they define the known generating mechanism; their recovery cannot be presented as an unbiased biomarker discovery. No real antimicrobial, species, patient phenotype, hospital, specimen or sampling date is represented.
 
-Gene carriage follows the same rule with probability 0.12. Baseline phenotype generation is
+### Outcome and association model
 
-$$Y_i\sim\operatorname{Bernoulli}(p_i),\qquad\operatorname{logit}(p_i)=-2+2G_{i1}+1.6G_{i2}+0.8G_{i1}G_{i2}+u_l.$$
+The binary phenotype is generated resistance, coded 1 versus 0. Under this scenario,
 
-Lineage effects have standard deviation 0.2, increasing to 1.5 in the confounding scenario. Under mechanism shift, the unseen-lineage phenotype depends on genes 3 and 4 instead of genes 1 and 2, without their interaction. Under the null, every isolate has probability expit(-1.4), independent of genomic features. Gene indices denote simulated mechanisms, not named clinical determinants. Scenarios share a replicate seed; populations are independent across replicate numbers.
+$$Y_i\sim\operatorname{Bernoulli}(p_i),\qquad\operatorname{logit}(p_i)=-2+2G_{i1}+1.6G_{i2}+0.8G_{i1}G_{i2}+u_{l(i)}.$$
 
-Ridge fits a logistic model with alpha 0 and lambda 0.1 using glmnet's loss scaling. Random Forest uses 200 trees, mtry 8 and terminal-node minimum 10. Gradient boosting uses 250 trees, depth 2, shrinkage 0.03, minimum node size 10 and bag fraction 0.8. All settings were fixed before test evaluation; no test-driven feature selection, calibration, threshold optimisation or hyperparameter tuning occurs. This is a comparison of prespecified configurations, not optimally tuned algorithm families. The oracle uses the true conditional probability, including latent lineage effects, and is not a deployable comparator.
+This equation defines the simulation and is not an empirical clinical model. The fitted association model was
 
-AUROC uses the rank-sum statistic with half credit for tied predictions. Average precision integrates precision over recall increments at distinct probability thresholds, treating tied scores as a group. Brier score and log loss assess probability error:
+$$\operatorname{logit}\Pr(Y_i=1)=\alpha+\beta_1G_{i1}+\beta_2G_{i2}+\beta_{12}G_{i1}G_{i2}+\sum_{l=2}^{16}\gamma_l I\{l(i)=l\}.$$
 
-$$B=\frac1n\sum_i(p_i-Y_i)^2,\qquad L=-\frac1n\sum_i\{Y_i\log p_i+(1-Y_i)\log(1-p_i)\}.$$
+Lineage was represented by fixed indicators. No generating probability or latent lineage random effect entered as an observed predictor. HC3 sandwich Wald intervals accompanied odds ratios. For gene 1 at gene-2 state g, the conditional OR was exp(beta1+g beta12); its standard error used the full coefficient covariance. A nested likelihood-ratio test compared the interaction model with the additive gene model. Interaction was assessed directly rather than by comparing separate significance labels.
 
-Calibration intercept and slope are descriptive logistic regressions of test outcomes on the prediction logit; they do not alter predictions. Constant oracle predictions in the null do not identify a calibration slope. The paired domain contrast is AUROC_novel minus AUROC_represented from the same fitted model. Mean AUROC uncertainty is a t Monte Carlo interval across 30 independent replicates:
-
-$$\bar A\ \pm\ t_{0.975,R-1}s_A/\sqrt R.$$
-
-These intervals measure simulation precision, not clinical transport uncertainty or isolate-level independence. Random holdout from represented lineages is not automatically data leakage; the comparison tests a different target population. Raw results retain average precision, prevalence, calibration, Brier score and log loss. AUC perfect-ranking and tie tests, no-overlap checks and metric-range checks are executable safeguards.
+Descriptive resistance proportions used Wilson intervals. We verified unique isolate identifiers, complete binary variables, full model rank, convergence, finite covariance and absence of detected complete or quasi separation by linear programming. Cook distances described influence without automatic exclusions. Binary genes and categorical lineage indicators do not require normal predictors or a continuous-predictor linearity test. The model assumes independent generated isolates conditional on their lineage and gene states. HC3 does not remove selection effects or unspecified clonal dependence in real data. All tests are exploratory.
 
 ## Results
 
-| Scenario | Model | Represented-lineage AUROC | Novel-lineage AUROC | Novel-lineage Brier |
-| --- | --- | --- | --- | --- |
-| stable_mechanisms | ridge | 0.759 | 0.735 | 0.192 |
-| stable_mechanisms | random_forest | 0.746 | 0.742 | 0.206 |
-| stable_mechanisms | gradient_boosting | 0.768 | 0.768 | 0.175 |
-| stable_mechanisms | generating_oracle | 0.778 | 0.788 | 0.162 |
-| lineage_confounding | ridge | 0.833 | 0.707 | 0.213 |
-| lineage_confounding | random_forest | 0.820 | 0.684 | 0.226 |
-| lineage_confounding | gradient_boosting | 0.839 | 0.730 | 0.202 |
-| lineage_confounding | generating_oracle | 0.853 | 0.856 | 0.131 |
-| mechanism_shift | ridge | 0.759 | 0.511 | 0.276 |
-| mechanism_shift | random_forest | 0.746 | 0.495 | 0.253 |
-| mechanism_shift | gradient_boosting | 0.768 | 0.503 | 0.296 |
-| mechanism_shift | generating_oracle | 0.778 | 0.768 | 0.169 |
-| null | ridge | 0.505 | 0.490 | 0.162 |
-| null | random_forest | 0.500 | 0.508 | 0.186 |
-| null | gradient_boosting | 0.502 | 0.495 | 0.168 |
-| null | generating_oracle | 0.500 | 0.500 | 0.154 |
+### Resistance and carriage across lineages
 
-The table separates discrimination within represented lineages from transport to new lineages. The mechanism-shift scenario deliberately removes the training relationship from the principal test mechanisms; deterioration therefore reflects a stated distribution shift, not a universal failure of machine learning. The null control assesses whether the pipeline invents predictable signal when phenotypes are independent of features. The oracle quantifies available information under the generator rather than a target every trained model must reach.
+All 720 records were complete and retained. The table describes the fixed equal-sized lineage samples, rather than lineage frequencies in a hospital or national surveillance population. Resistance proportions differed alongside gene-carriage distributions.
 
-![Mean discrimination and Monte Carlo uncertainty](../results/analysis/discrimination.png)
+::: {custom-style="Table Caption"}
+Table 1 Resistance and gene carriage across the 16 sampled synthetic lineages
+:::
 
-Probability accuracy can change even when discrimination appears similar. Brier scores should be interpreted alongside phenotype prevalence; they are not directly comparable across populations without accounting for baseline risk.
+```{r}
+#| echo: false
+readRDS("../epidemiology/tables/lineage.rds")
+```
 
-![Probability error across simulated populations](../results/analysis/brier.png)
+The lineage plot shows the size and uncertainty of differences within the generated sample. Its intervals describe independent synthetic observations under the model, not a complex clinical sampling design.
 
-Calibration curves below describe the first replicate only, using fixed-width probability bins. Sparse bins are noisy and the curves do not represent repeated-simulation confidence bands. Full replicate-level calibration coefficients are in the results table.
+![Figure 1 Resistance proportions in the 16 synthetic lineage samples](../epidemiology/figures/lineage_resistance.png){width=6.3in}
 
-![Descriptive probability calibration](../results/analysis/calibration.png)
+The heatmap displays how carriage differs between lineages, supplying population-structure context for the association models. Variation in the other four genes does not by itself establish a resistance mechanism.
+
+![Figure 2 Gene carriage proportions by synthetic lineage](../epidemiology/figures/gene_carriage_heatmap.png){width=6.3in}
+
+### Joint gene carriage and adjusted associations
+
+Observed joint-carriage groups have different resistance proportions. These are marginal group descriptions, so lineage composition and the other gene must be considered before interpreting an individual gene association.
+
+::: {custom-style="Table Caption"}
+Table 2 Observed generated resistance by joint gene carriage pattern
+:::
+
+```{r}
+#| echo: false
+readRDS("../epidemiology/tables/profiles.rds")
+```
+
+![Figure 3 Observed resistance by joint gene carriage pattern](../epidemiology/figures/gene_profiles.png){width=6.3in}
+
+The interaction model supplies conditional associations for each gene. A ratio of conditional odds ratios measures modification on the odds scale. The formal interaction test evaluates whether the data distinguish the fitted interaction from an additive logit relationship; the point estimates alone do not establish a clinical biological interaction.
+
+::: {custom-style="Table Caption"}
+Table 3 Conditional gene associations with HC3 intervals
+:::
+
+```{r}
+#| echo: false
+readRDS("../epidemiology/tables/contrasts.rds")
+```
+
+The interaction likelihood-ratio p value was 0.191. This cohort does not provide clear evidence of modification of one gene association by the other on the odds scale. The full gene-term table shows the main effects at absence of the other gene and the multiplicative interaction term. Their interpretation depends on that reference coding.
+
+::: {custom-style="Table Caption"}
+Table 4 Model coefficients for the prespecified gene terms adjusted for lineage
+:::
+
+```{r}
+#| echo: false
+readRDS("../epidemiology/tables/model.rds")
+```
+
+![Figure 4 Conditional gene associations from the lineage adjusted interaction model](../epidemiology/figures/conditional_associations.png){width=6.3in}
 
 ## Discussion
 
-The design makes an important distinction between recognising mechanisms and exploiting ancestry-associated proxies. Lineage confounding and changes in mechanism prevalence or effect can challenge transport even with disjoint records and a clean computational split. Neither a high within-lineage AUROC nor resistance-gene carriage alone establishes usefulness for a new clinical population. The oracle, null and independent test cohorts make the benchmark interpretable.
+The study asks about the distribution and correlates of resistance, with lineage representing population structure. The generated data permit those association questions even though they do not represent actual clinical epidemiology. The principal findings are the lineage pattern, joint-carriage phenotype distribution and conditional gene associations. Performance comparisons are secondary supporting work in the archive.
 
-Important limitations are generic gene indicators, a short binary genome approximation, fixed sample sizes, four novel lineages per population, no mixed infection or assay-error model and prespecified model settings. Independent test cohorts are synthetic; no measured antimicrobial susceptibility data have been analysed. Calibration regressions can be unstable for nearly constant or highly separated predictions. This project does not assess specific drug breakpoints, diagnostic utility or clinical implementation.
+The analysis is deliberately limited to one fixed population. Lineage counts are imposed, phenotype-generating genes are known, and there is no clinical metadata or susceptibility assay. The reconstructed sampling blocks were originally defined for prediction experiments and do not correspond to patient cohorts. Their equal-size structure prevents claims about naturally circulating lineage frequencies. Association magnitude, interaction significance and gene labels cannot be transferred to an actual pathogen or antimicrobial. More complex models or a different seed were not searched to produce stronger results.
 
 ## Conclusion
 
-The workflow provides a reproducible benchmark for ancestry-aware resistance prediction and distribution shift. Clinical use requires named species-drug pairs, measured phenotypes, appropriate breakpoint interpretation, sufficiently diverse lineages and independently collected validation data.
+This synthetic isolate study illustrates an applied analysis of resistance distributions and genotype-phenotype associations with population-structure adjustment. It does not establish a clinical marker or a real resistance burden. Its aim, descriptive tables, adjusted results and interpretation are epidemiological, while the original algorithm benchmarks remain supplementary methodological analyses.
+
+## Supplementary diagnostics
+
+The diagnostics table documents the reconstruction and fitted association checks. All records were retained, and the original ridge, Random Forest, gradient-boosting and oracle outputs were left unchanged.
+
+::: {custom-style="Table Caption"}
+Table S1 Reconstruction and model diagnostic checks
+:::
+
+```{r}
+#| echo: false
+readRDS("../epidemiology/tables/diagnostics.rds")
+```
 
 ## Reproducibility
 
-R performs all scientific analysis. Nextflow coordinates execution. Run `nextflow run main.nf --reps 30`; use `-profile smoke --outdir results-smoke` for two replicates per scenario. Dependencies are specified in `environment.yml`; delivered package versions are recorded in `results/analysis/sessionInfo.txt`. `scripts/build_documentation.py` builds this README and the matching Quarto manuscript from recorded results. `quarto render report/AMR_Lineage_Report.qmd --to docx` generates the Word report. The full Toshiba commands are in `RUN_WORKFLOW.txt`.
+Run `Rscript --vanilla epidemiology/analysis.R --report` from the root with the recorded R packages and Quarto. The command evaluates only the existing generator definition, reconstructs seed 40001, checks outcome concordance, fits the association model and renders the manuscript. It does not rerun the repeated machine-learning experiments. `epidemiology/cohort_provenance.json` records the source hash and seed; the analysis cohort and all new tables and figures are retained under `epidemiology`.
 
-## References
+The original Nextflow prediction workflow remains available through `main.nf`, with its execution protocol in `RUN_WORKFLOW.txt`. Its original methods, sensitivity scenarios, performance results and citations are preserved under `archive/pre-epidemiology-refocus`. The new association interpretation assumes no NICD affiliation or endorsement.
 
-- Assessing computational predictions of antimicrobial resistance phenotypes from microbial genomes. Briefings in Bioinformatics 25, bbae206 (2024). https://doi.org/10.1093/bib/bbae206
-- glmnet documentation: https://glmnet.stanford.edu/
-- ranger documentation: https://imbs-hl.github.io/ranger/
-- gbm documentation: https://cran.r-project.org/package=gbm
